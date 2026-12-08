@@ -12,12 +12,21 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 // The bounty scores only a single line of 1 to 199 characters: refuse to
 // write anything that would fail the gate instead of shipping it silently.
-if (REVIEW.length < 1 || REVIEW.length > 199 || REVIEW.includes('\n')) {
+// Also require the review to read as one sentence from the plant: it must
+// end with a period and contain no line breaks.
+if (
+  REVIEW.length < 1 ||
+  REVIEW.length > 199 ||
+  REVIEW.includes('\n') ||
+  !REVIEW.endsWith('.')
+) {
   process.stderr.write(
-    `houseplant-review: review is ${REVIEW.length} characters, must be 1 to 199 on one line\n`,
+    `houseplant-review: review is ${REVIEW.length} characters, must be 1 to 199 on one line ending with a period\n`,
   );
   process.exit(1);
 }
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'entry.txt'), `${REVIEW}\n`, 'utf8');
+console.log(`entry.txt: ${REVIEW.length} characters`);
+console.log(REVIEW);
